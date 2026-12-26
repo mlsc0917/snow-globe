@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-HK" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#032826">
+<title>聖誕小驚喜</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Cpath fill='%23c81f35' d='M0 12C-15 2-13-10-6-10-2-10 0-7 0-5 0-7 2-10 6-10 13-10 15 2 0 12Z'/%3E%3C/svg%3E">
+<style>
+html{background:#032826}
+body{margin:0;box-sizing:border-box;min-height:100vh;min-height:100svh;padding:24px;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(circle at 50% 42%,#0b4641,#032826 60%);color:#fff3cf;font:19px/1.7 "PingFang HK","Microsoft JhengHei",sans-serif;text-align:center}
+svg{width:58px;height:58px;animation:beat 1.4s ease-in-out infinite}
+p{margin:0;white-space:pre-line}
+p:empty,button[hidden]{display:none}
+button{min-height:44px;padding:9px 26px;border:0;border-radius:32px;background:#ffffff17;box-shadow:inset 0 0 0 1px #f3d58d77;color:inherit;font:inherit;cursor:pointer}
+.stuck svg{animation:none;opacity:.55}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){svg{animation:none}}
+</style>
+</head>
+<body>
+<svg viewBox="-16 -16 32 32" aria-hidden="true"><path fill="#c81f35" stroke="#f3d58d" d="M0 12C-15 2-13-10-6-10-2-10 0-7 0-5 0-7 2-10 6-10 13-10 15 2 0 12Z"/></svg>
+<p id="say" role="status"></p>
+<button id="retry" type="button" hidden>再試一次</button>
+<noscript><p>要開咗 JavaScript 先睇到。</p></noscript>
+<script>
+// The page beside this one is locked. The part of the link after # opens it, and that part never leaves the phone.
+(async()=>{
+'use strict'
+const $=id=>document.getElementById(id)
+const stop=(text,again)=>{document.body.className='stuck';$('say').textContent=text;$('retry').hidden=!again}
+$('retry').onclick=()=>location.reload()
+addEventListener('hashchange',()=>location.reload())
+const part='呢條連結唔完整，開唔到。\n請撳返你收到嗰條完整嘅連結。'
+const word=(location.hash.match(/[A-Za-z0-9]{22}/)||[])[0]
+if(!word)return stop(part)
+let file,page
+try{
+ const r=await fetch('1.bin')
+ if(!r.ok)throw new Error(r.status)
+ file=new Uint8Array(await r.arrayBuffer())
+}catch(e){return stop('網絡唔係好穩定，未開到。',true)}
+try{
+ const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(word)),'AES-GCM',false,['decrypt'])
+ page=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:file.subarray(0,12)},key,file.subarray(12)))
+}catch(e){return stop(part)}
+document.open()
+document.write(page)
+document.close()
+})()
+</script>
+</body>
+</html>
